@@ -1,56 +1,69 @@
 package com.company.ems;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class EmployeeServiceImpl implements EmployeeService {
 
-	private List<Employee> empList = new ArrayList<>();
+    private Map<Integer, Employee> empMap = new HashMap<>();
 
-	@Override
-	public void addEmp(Employee employee) {
-		empList.add(employee);
-	}
+    @Override
+    public boolean addEmp(Employee employee) {
 
-	@Override
-	public boolean updateEmp(int id, double salary, String designation) {
-		for (Employee emp : empList) {
-			if (emp.getId() == id) {
-				emp.setSalary(salary);
-				emp.setDesignation(designation);
-				return true;
-			}
-		}
-		return false;
-	}
+        if (employee.getId() <= 0 ||
+            employee.getSalary() < 0 ||
+            employee.getName() == null || employee.getName().isBlank() ||
+            employee.getDesignation() == null || employee.getDesignation().isBlank()) {
+            return false;
+        }
+        if (empMap.containsKey(employee.getId())) {
+            return false;
+        }
 
-	@Override
-	public boolean deleteEmp(int id) {
-		Iterator<Employee> itr = empList.iterator();
-		while (itr.hasNext()) {
-			Employee emp = itr.next();
-			if (emp.getId() == id) {
-				itr.remove();
-				return true;
-			}
-		}
-		return false;
-	}
+        empMap.put(employee.getId(), employee);
+        return true;
+    }
 
-	@Override
-	public List<Employee> getAllEmp() {
-		return new ArrayList<>(empList);
-	}
+    @Override
+    public boolean updateEmp(int id, double salary, String designation) {
 
-	@Override
-	public Employee searchEmpById(int id) {
-		for (Employee emp : empList) {
-			if (emp.getId() == id) {
-				return emp;
-			}
-		}
-		return null;
-	}
+        if (salary < 0 || designation == null || designation.isBlank()) {
+            return false;
+        }
 
+        Employee emp = empMap.get(id);
+        if (emp == null) {
+            return false;
+        }
+
+        emp.setSalary(salary);
+        emp.setDesignation(designation);
+        return true;
+    }
+
+    @Override
+    public boolean deleteEmp(int id) {
+        return empMap.remove(id) != null;
+    }
+
+    @Override
+    public List<Employee> getAllEmp() {
+        return new ArrayList<>(empMap.values());
+    }
+
+    @Override
+    public Optional<Employee> searchEmpById(int id) {
+        return Optional.ofNullable(empMap.get(id));
+    }   
+    public List<Employee> searchEmpByName(String name) {
+
+        if (name == null || name.isBlank()) {
+            return Collections.emptyList();
+        }
+
+        return empMap.values()
+                .stream()
+                .filter(emp -> emp.getName().equalsIgnoreCase(name))
+                .collect(Collectors.toList());
+    }
 }
