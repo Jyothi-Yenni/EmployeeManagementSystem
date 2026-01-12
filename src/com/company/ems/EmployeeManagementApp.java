@@ -23,26 +23,26 @@ public class EmployeeManagementApp {
 
         System.out.println("Add duplicate ID: " + service.addEmp(e3));
 
-        // Search by ID
+        // search id
         Optional<Employee> empOpt = service.searchEmpById(1);
         empOpt.ifPresent(emp ->
                 System.out.println("Found by ID:\n" + emp)
         );
 
-        // Search by Name
+        // search name
         System.out.println("\nSearch by name Sita:");
         service.searchEmpByName("Sita")
                 .forEach(System.out::println);
 
-        // Update
+        // update
         System.out.println("\nUpdate salary: " +
                 service.updateEmp(1, 40000, "Senior Developer"));
 
-        // Delete
-        System.out.println("Delete employee: " +
+        // delete
+        System.out.println("\nDelete employee: " +
                 service.deleteEmp(2));
 
-        // Get All Employees
+        // get all employees
         System.out.println("\nAll Employees:");
         service.getAllEmp().forEach(System.out::println);
     }
